@@ -148,13 +148,15 @@ export function AuthScreen({ showInitialSplash = true }: AuthScreenProps) {
           <div className="w-full max-w-md rounded-3xl bg-white/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 shadow-2xl shadow-indigo-500/10 p-6 sm:p-8 space-y-6 backdrop-blur-xl">
             {/* App Logo Header */}
             <div className="flex flex-col items-center text-center">
-              <div className="sf-logo-live-float mb-3 relative rounded-[20px] overflow-hidden shadow-lg shadow-indigo-500/30">
-                <SmartFinLogo size={72} animated />
-                <div className="sf-splash-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+              <div className="relative flex items-center justify-center mb-3.5">
+                <div className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400/25 via-violet-500/25 to-amber-300/25 blur-xl" />
+                <div className="sv-logo-card-float relative">
+                  <SmartFinLogo size={82} animated />
+                </div>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold mb-1.5">
-                <Smartphone className="w-3 h-3" />
-                Smart Vin AI App
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-900 dark:bg-cyan-950/70 text-cyan-300 border border-cyan-500/25 text-[11px] font-semibold tracking-wide mb-1.5">
+                <Smartphone className="w-3 h-3 text-amber-300" />
+                SMART VIN AI • SMART FINANCE
               </div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                 {mode === 'login' ? 'Masuk ke Aplikasi' : 'Buat Akun Aplikasi'}

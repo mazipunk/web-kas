@@ -79,10 +79,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // APP MODE: Brief session check before rendering Splash/App
   if (!isAuthReady) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-950 text-white">
-        <SmartFinLogo size={64} animated />
-        <div className="flex items-center gap-2 text-xs font-medium text-indigo-200">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#060B18] text-white">
+        <SmartFinLogo size={96} variant="hero" animated />
+        <div className="flex items-center gap-2 text-xs font-medium text-cyan-200">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
           Memuat Smart Vin AI App...
         </div>
       </div>

@@ -1,35 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="sf-bg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="52%" stop-color="#7C3AED" />
-      <stop offset="100%" stop-color="#06B6D4" />
+    <radialGradient id="sv-bg" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#172544" />
+      <stop offset="100%" stop-color="#091020" />
+    </radialGradient>
+    <linearGradient id="sv-cyan-violet" x1="18" y1="24" x2="72" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38F9FF" />
+      <stop offset="52%" stop-color="#4F8BFF" />
+      <stop offset="100%" stop-color="#8B5CF6" />
     </linearGradient>
-    <linearGradient id="sf-gloss" x1="20" y1="6" x2="88" y2="74" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    <linearGradient id="sv-violet-gold" x1="22" y1="86" x2="100" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="35%" stop-color="#A855F7" />
+      <stop offset="72%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#C084FC" />
     </linearGradient>
-    <linearGradient id="sf-accent" x1="34" y1="82" x2="90" y2="34" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A5F3FC" />
-      <stop offset="100%" stop-color="#FFFFFF" />
+    <linearGradient id="sv-right" x1="60" y1="98" x2="100" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="48%" stop-color="#9333EA" />
+      <stop offset="78%" stop-color="#FBBF24" />
+      <stop offset="100%" stop-color="#38BDF8" />
     </linearGradient>
   </defs>
 
-  <!-- App Icon Squircle -->
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#sf-bg)" />
-  <rect x="6.75" y="6.75" width="106.5" height="106.5" rx="27.25" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
-  <path d="M34 8H86C100.359 8 112 19.6406 112 34V52C86 64 42 68 8 54V34C8 19.6406 19.6406 8 34 8Z" fill="url(#sf-gloss)" />
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#sv-bg)" />
+  <rect x="4.75" y="4.75" width="110.5" height="110.5" rx="27.25" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" />
 
-  <!-- Stylized Wallet Frame -->
-  <rect x="26" y="39" width="64" height="48" rx="14" fill="#FFFFFF" fill-opacity="0.14" stroke="#FFFFFF" stroke-width="3.2" />
-  <!-- Wallet Clasp -->
-  <path d="M74 58H93C95.7614 58 98 60.2386 98 63V69C98 71.7614 95.7614 74 93 74H74C70.6863 74 68 71.3137 68 68V64C68 60.6863 70.6863 58 74 58Z" fill="#FFFFFF" />
-  <circle cx="77" cy="66" r="3" fill="#4F46E5" />
+  <!-- Subtle Orbit Arc -->
+  <path d="M22 72C42 54 78 66 104 52" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round" />
 
-  <!-- Ascending Smart Finance Line inside Wallet -->
-  <path d="M35 73L47 61L56 67L72 49" stroke="url(#sf-accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Left V Stroke -->
+  <path d="M22 32L56 96C59 101 66 101 69 95L96 34C101 23 89 15 79 23L42 64" stroke="url(#sv-cyan-violet)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Intertwined Infinity Ribbon -->
+  <path d="M36 48C16 64 16 86 35 84C54 82 68 46 85 26C95 16 106 24 98 40L72 90" stroke="url(#sv-violet-gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+  <path d="M63 94L93 42" stroke="url(#sv-right)" stroke-width="6.5" stroke-linecap="round" opacity="0.88" />
 
-  <!-- AI 4-Point Sparkle Star at Top Right -->
-  <path d="M88 22L91.1 30.9L100 34L91.1 37.1L88 46L84.9 37.1L76 34L84.9 30.9L88 22Z" fill="#FEF08A" />
-  <circle cx="72" cy="27" r="2.4" fill="#A5F3FC" />
+  <!-- Glowing Neural Nodes -->
+  <circle cx="62" cy="54" r="3.6" fill="#67E8F9" />
+  <circle cx="79" cy="31" r="3" fill="#FDE68A" />
+  <circle cx="85" cy="59" r="3.4" fill="#FDE68A" />
+  <circle cx="104" cy="52" r="3" fill="#38F9FF" />
 </svg>

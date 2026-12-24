@@ -20,8 +20,11 @@ export const metadata: Metadata = {
   description:
     'Website dan aplikasi pencatatan keuangan pribadi cerdas berbasis AI dengan input bahasa alami, scan struk Gemini Vision, anggaran, target tabungan, dan asisten AI.',
   icons: {
-    icon: '/logo-smartfin.svg',
-    apple: '/logo-smartfin.svg',
+    icon: [
+      { url: '/logo-smartvin.png', type: 'image/png' },
+      { url: '/logo-smartfin.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/logo-smartvin.png',
   },
 };
 

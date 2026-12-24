@@ -95,7 +95,7 @@ export function WebLandingPage() {
       <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/85 dark:bg-slate-950/85 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5">
-            <SmartFinLogo size={38} />
+            <SmartFinLogo size={40} animated />
             <div>
               <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white block leading-tight">
                 Smart Vin AI
@@ -219,7 +219,7 @@ export function WebLandingPage() {
               <div className="rounded-[1.85rem] bg-slate-50 dark:bg-slate-950 p-4 space-y-3.5 overflow-hidden">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <SmartFinLogo size={32} />
+                    <SmartFinLogo size={34} animated />
                     <div>
                       <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
                         Smart Vin AI App

@@ -1,176 +1,142 @@
 'use client';
 
-import React, { useId } from 'react';
+import React from 'react';
+import Image from 'next/image';
 
 interface SmartFinLogoProps {
   size?: number;
   animated?: boolean;
+  variant?: 'badge' | 'hero';
   className?: string;
 }
 
 export function SmartFinLogo({
   size = 44,
   animated = false,
+  variant = 'badge',
   className = '',
 }: SmartFinLogoProps) {
-  const uid = useId().replace(/:/g, '');
-  const bgId = `sf-bg-${uid}`;
-  const glossId = `sf-gloss-${uid}`;
-  const accentId = `sf-accent-${uid}`;
-  const glowId = `sf-glow-${uid}`;
-  const trendPathId = `sf-trend-${uid}`;
+  if (variant === 'hero') {
+    return (
+      <div
+        style={{ width: size, height: size }}
+        className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
+      >
+        {/* Breathing Multi-Tone Neon Aura */}
+        <div
+          className={`pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400/40 via-violet-500/35 to-amber-300/35 ${
+            animated ? 'sv-aura-breathe' : 'blur-2xl opacity-60'
+          }`}
+        />
+
+        {/* Seamless Radial-Feathered Smart Vin AI V-Ribbon Emblem */}
+        <div className="relative w-full h-full rounded-full overflow-hidden sv-emblem-mask">
+          <Image
+            src="/logo-smartvin.png"
+            alt="Logo Smart Vin AI"
+            width={size}
+            height={size}
+            priority
+            unoptimized
+            draggable={false}
+            className="w-full h-full object-cover scale-105 brightness-110 contrast-110"
+          />
+          {animated && (
+            <div className="sv-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-cyan-100/40 to-transparent" />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const borderRadius = Math.max(8, Math.round(size * 0.24));
+  const ringPadding = size >= 60 ? 2 : 1.5;
 
   return (
     <div
-      style={{ width: size, height: size }}
-      className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
+      style={{ width: size, height: size, borderRadius }}
+      className={`group relative inline-flex items-center justify-center shrink-0 select-none overflow-hidden transition-transform duration-300 hover:scale-105 ${className}`}
     >
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 120 120"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-full h-full drop-shadow-md"
-        aria-label="Logo Smart Vin AI"
+      {/* Animated Conic Neon Prism Border (Cyan -> Violet -> Amber-Gold) */}
+      <div
+        className={`pointer-events-none absolute -inset-[55%] ${
+          animated
+            ? 'sv-conic-spin opacity-95'
+            : 'opacity-75 group-hover:opacity-100 sv-conic-spin-slow'
+        }`}
+        style={{
+          background:
+            'conic-gradient(from 0deg, #22d3ee, #6366f1, #a855f7, #fbbf24, #38bdf8, #22d3ee)',
+        }}
+      />
+
+      {/* Inner Deep Navy Frame with Actual Smart Vin AI V-Ribbon Image */}
+      <div
+        style={{
+          inset: ringPadding,
+          borderRadius: Math.max(6, borderRadius - 1.5),
+        }}
+        className="absolute bg-[#0B1325] overflow-hidden flex items-center justify-center"
       >
-        <defs>
-          <linearGradient id={bgId} x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#4F46E5">
-              {animated && (
-                <animate
-                  attributeName="stop-color"
-                  values="#4F46E5;#6366F1;#7C3AED;#4F46E5"
-                  dur="4s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </stop>
-            <stop offset="52%" stopColor="#7C3AED">
-              {animated && (
-                <animate
-                  attributeName="stop-color"
-                  values="#7C3AED;#2563EB;#0891B2;#7C3AED"
-                  dur="4s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </stop>
-            <stop offset="100%" stopColor="#06B6D4">
-              {animated && (
-                <animate
-                  attributeName="stop-color"
-                  values="#06B6D4;#8B5CF6;#22D3EE;#06B6D4"
-                  dur="4s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </stop>
-          </linearGradient>
-
-          <linearGradient id={glossId} x1="20" y1="6" x2="88" y2="74" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-          </linearGradient>
-
-          <linearGradient id={accentId} x1="34" y1="82" x2="90" y2="34" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#67E8F9" />
-            <stop offset="100%" stopColor="#FFFFFF" />
-          </linearGradient>
-
-          <filter id={glowId} x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        {/* Squircle Container */}
-        <rect x="6" y="6" width="108" height="108" rx="28" fill={`url(#${bgId})`} />
-        <rect
-          x="6.75"
-          y="6.75"
-          width="106.5"
-          height="106.5"
-          rx="27.25"
-          stroke="#FFFFFF"
-          strokeOpacity="0.26"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M34 8H86C100.359 8 112 19.6406 112 34V52C86 64 42 68 8 54V34C8 19.6406 19.6406 8 34 8Z"
-          fill={`url(#${glossId})`}
+        <Image
+          src="/logo-smartvin.png"
+          alt="Logo Smart Vin AI"
+          width={size}
+          height={size}
+          priority
+          unoptimized
+          draggable={false}
+          className="w-full h-full object-cover scale-[1.04] transition-transform duration-500 group-hover:scale-110"
         />
 
-        {/* Stylized Wallet Body */}
-        <rect
-          x="26"
-          y="39"
-          width="64"
-          height="48"
-          rx="14"
-          fill="#FFFFFF"
-          fillOpacity="0.15"
-          stroke="#FFFFFF"
-          strokeWidth="3.2"
-          className={animated ? 'sf-wallet-pop' : undefined}
-        />
-
-        {/* Wallet Clasp */}
-        <g className={animated ? 'sf-clasp-slide' : undefined}>
-          <path
-            d="M74 58H93C95.7614 58 98 60.2386 98 63V69C98 71.7614 95.7614 74 93 74H74C70.6863 74 68 71.3137 68 68V64C68 60.6863 70.6863 58 74 58Z"
-            fill="#FFFFFF"
-          />
-          <circle cx="77" cy="66" r="3" fill="#4F46E5" />
-        </g>
-
-        {/* Ascending Growth Trend Line */}
-        <path
-          id={trendPathId}
-          d="M35 73L47 61L56 67L72 49"
-          stroke={`url(#${accentId})`}
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          filter={animated ? `url(#${glowId})` : undefined}
-          className={animated ? 'sf-logo-draw' : undefined}
-        />
-
-        {/* Glowing Energy Orb Traveling Along the Finance Line */}
+        {/* Diagonal Holographic Sheen */}
         {animated && (
-          <circle r="3.6" fill="#FEF08A" filter={`url(#${glowId})`}>
-            <animateMotion dur="1.7s" begin="0.5s" repeatCount="indefinite" rotate="auto">
-              <mpath href={`#${trendPathId}`} />
-            </animateMotion>
-            <animate
-              attributeName="opacity"
-              values="0;1;1;0"
-              keyTimes="0;0.12;0.85;1"
-              dur="1.7s"
-              begin="0.5s"
+          <div className="sv-sheen pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+        )}
+      </div>
+
+      {/* Subtle Orbiting Spark Accent for Larger Animated Badges */}
+      {animated && size >= 56 && (
+        <svg
+          viewBox="0 0 100 100"
+          className="pointer-events-none absolute inset-0 w-full h-full"
+          aria-hidden="true"
+        >
+          <ellipse
+            cx="50"
+            cy="50"
+            rx="44"
+            ry="20"
+            transform="rotate(-24 50 50)"
+            fill="none"
+            stroke="url(#sv-mini-orbit)"
+            strokeWidth="1"
+            strokeOpacity="0.45"
+          />
+          <defs>
+            <linearGradient id="sv-mini-orbit" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#38F9FF" />
+              <stop offset="50%" stopColor="#C084FC" />
+              <stop offset="100%" stopColor="#FDE047" />
+            </linearGradient>
+          </defs>
+          <circle r="2.6" fill="#67E8F9">
+            <animateMotion
+              dur="3.4s"
               repeatCount="indefinite"
+              path="M 10 66 A 44 20 -24 1 1 90 34 A 44 20 -24 1 1 10 66"
             />
           </circle>
-        )}
-
-        {/* AI 4-Point Sparkle Star (Spinning & Pulsing when animated) */}
-        <path
-          d="M88 22L91.1 30.9L100 34L91.1 37.1L88 46L84.9 37.1L76 34L84.9 30.9L88 22Z"
-          fill="#FEF08A"
-          filter={animated ? `url(#${glowId})` : undefined}
-          className={animated ? 'sf-logo-sparkle' : undefined}
-        />
-        <circle
-          cx="72"
-          cy="27"
-          r="2.6"
-          fill="#A5F3FC"
-          className={animated ? 'sf-logo-sparkle-delay' : undefined}
-        />
-      </svg>
+          <circle r="2.2" fill="#FDE68A">
+            <animateMotion
+              dur="3.4s"
+              begin="1.7s"
+              repeatCount="indefinite"
+              path="M 10 66 A 44 20 -24 1 1 90 34 A 44 20 -24 1 1 10 66"
+            />
+          </circle>
+        </svg>
+      )}
     </div>
   );
 }
