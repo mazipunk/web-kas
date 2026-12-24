@@ -76,15 +76,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // APP MODE: Brief session check before rendering Splash/App
+  // APP MODE: Brief session check before rendering Splash/App (seamless midnight radial bg)
   if (!isAuthReady) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#060B18] text-white">
-        <SmartFinLogo size={96} variant="hero" animated />
-        <div className="flex items-center gap-2 text-xs font-medium text-cyan-200">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-cyan-400" />
-          Memuat Smart Vin AI App...
-        </div>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#131F3D_0%,#0B1224_48%,#060A15_100%)] text-white">
+        <div className="w-8 h-8 rounded-full border-2 border-cyan-400/25 border-t-cyan-300 animate-spin" />
       </div>
     );
   }

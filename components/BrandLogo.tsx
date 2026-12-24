@@ -22,11 +22,9 @@ export function SmartFinLogo({
         style={{ width: size, height: size }}
         className={`relative inline-flex items-center justify-center shrink-0 select-none ${className}`}
       >
-        {/* Breathing Multi-Tone Neon Aura */}
+        {/* Subtle Soft Radial Glow */}
         <div
-          className={`pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400/40 via-violet-500/35 to-amber-300/35 ${
-            animated ? 'sv-aura-breathe' : 'blur-2xl opacity-60'
-          }`}
+          className="pointer-events-none absolute -inset-3 rounded-full bg-gradient-to-tr from-cyan-400/25 via-violet-500/20 to-amber-300/20 blur-2xl opacity-65"
         />
 
         {/* Seamless Radial-Feathered Smart Vin AI V-Ribbon Emblem */}
