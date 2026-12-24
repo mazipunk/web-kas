@@ -76,10 +76,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // APP MODE: Brief session check before rendering Splash/App (seamless midnight radial bg)
+  // APP MODE: Brief session check before rendering Splash/App (exact video midnight-navy bg)
   if (!isAuthReady) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#131F3D_0%,#0B1224_48%,#060A15_100%)] text-white">
+      <div className="sv-video-bg min-h-screen flex flex-col items-center justify-center text-white">
         <div className="w-8 h-8 rounded-full border-2 border-cyan-400/25 border-t-cyan-300 animate-spin" />
       </div>
     );
@@ -99,9 +99,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Authenticated user visiting /app/login -> transition to App Dashboard
   if (isAppLoginRoute) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200">
-        <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="sv-video-bg min-h-screen flex flex-col items-center justify-center gap-3 text-slate-200">
+        <Loader2 className="w-6 h-6 animate-spin text-cyan-400" />
+        <p className="text-sm text-slate-300">
           Membuka Dashboard Aplikasi...
         </p>
       </div>
@@ -112,9 +112,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const initials = getUserInitials(user.name);
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="sv-app-surface min-h-screen flex bg-slate-50 text-slate-900 dark:text-slate-100">
       {/* Desktop App Sidebar */}
-      <aside className="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl z-30">
+      <aside className="no-print hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200/80 dark:border-cyan-400/10 bg-white/80 dark:bg-[#0A1326]/85 backdrop-blur-xl z-30">
         <div className="flex items-center gap-3 px-5 h-16 border-b border-slate-200/80 dark:border-slate-800/80">
           <SmartFinLogo size={38} />
           <div>
@@ -209,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setMobileMenuOpen(false)}
         >
           <div
-            className="w-68 max-w-[82vw] h-full bg-white dark:bg-slate-900 p-4 flex flex-col justify-between shadow-xl"
+            className="w-68 max-w-[82vw] h-full bg-white dark:bg-[#0A1326] p-4 flex flex-col justify-between shadow-xl border-r border-transparent dark:border-cyan-400/10"
             onClick={(e) => e.stopPropagation()}
           >
             <div>
@@ -299,7 +299,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top App Header */}
-        <header className="no-print sticky top-0 z-20 h-16 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="no-print sticky top-0 z-20 h-16 border-b border-slate-200/80 dark:border-cyan-400/10 bg-white/80 dark:bg-[#0A1326]/80 backdrop-blur-xl px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -346,7 +346,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg flex items-center justify-around h-16 px-1">
+      <nav className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-cyan-400/10 bg-white/95 dark:bg-[#0A1326]/95 backdrop-blur-lg flex items-center justify-around h-16 px-1">
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;

@@ -412,7 +412,7 @@ export const DEFAULT_CUSTOM_CATEGORIES: CustomCategory[] = [];
 
 export const DEFAULT_SETTINGS: UserSettings = {
   profileName: 'Andi Pratama',
-  theme: 'light',
+  theme: 'dark',
   geminiApiKey: '',
   customCategories: DEFAULT_CUSTOM_CATEGORIES,
 };

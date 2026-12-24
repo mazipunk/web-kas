@@ -1,43 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
   <defs>
-    <radialGradient id="sv-bg" cx="50%" cy="46%" r="60%">
-      <stop offset="0%" stop-color="#172544" />
-      <stop offset="100%" stop-color="#091020" />
+    <radialGradient id="sv-icon-bg" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#172A4A" />
+      <stop offset="55%" stop-color="#0C1629" />
+      <stop offset="100%" stop-color="#060C18" />
     </radialGradient>
-    <linearGradient id="sv-cyan-violet" x1="18" y1="24" x2="72" y2="104" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38F9FF" />
-      <stop offset="52%" stop-color="#4F8BFF" />
-      <stop offset="100%" stop-color="#8B5CF6" />
+
+    <linearGradient id="sv-icon-border" x1="12" y1="12" x2="148" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38F9FF" stop-opacity="0.65" />
+      <stop offset="50%" stop-color="#8B5CF6" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.65" />
     </linearGradient>
-    <linearGradient id="sv-violet-gold" x1="22" y1="86" x2="100" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FDE047" />
-      <stop offset="35%" stop-color="#A855F7" />
-      <stop offset="72%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#C084FC" />
+
+    <linearGradient id="sv-left-wing" x1="28" y1="36" x2="86" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5CF6FF" />
+      <stop offset="48%" stop-color="#25A8FF" />
+      <stop offset="100%" stop-color="#4F46E5" />
     </linearGradient>
-    <linearGradient id="sv-right" x1="60" y1="98" x2="100" y2="28" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="48%" stop-color="#9333EA" />
-      <stop offset="78%" stop-color="#FBBF24" />
-      <stop offset="100%" stop-color="#38BDF8" />
+
+    <linearGradient id="sv-left-edge" x1="28" y1="36" x2="78" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6FDFF" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0.1" />
+    </linearGradient>
+
+    <linearGradient id="sv-right-wing" x1="72" y1="132" x2="134" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="36%" stop-color="#9333EA" />
+      <stop offset="72%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FEF08A" />
+    </linearGradient>
+
+    <linearGradient id="sv-right-edge" x1="80" y1="124" x2="134" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C084FC" stop-opacity="0.2" />
+      <stop offset="65%" stop-color="#FDE68A" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="sv-orbit-arc" x1="24" y1="100" x2="138" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38F9FF" stop-opacity="0.15" />
+      <stop offset="32%" stop-color="#38F9FF" stop-opacity="0.95" />
+      <stop offset="68%" stop-color="#C084FC" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="sv-star-grad" x1="80" y1="30" x2="80" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#FEF08A" />
+      <stop offset="100%" stop-color="#38F9FF" />
     </linearGradient>
   </defs>
 
-  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#sv-bg)" />
-  <rect x="4.75" y="4.75" width="110.5" height="110.5" rx="27.25" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" />
+  <!-- Deep Midnight Squircle Base -->
+  <rect x="6" y="6" width="148" height="148" rx="36" fill="url(#sv-icon-bg)" />
+  <rect x="7" y="7" width="146" height="146" rx="35" stroke="url(#sv-icon-border)" stroke-width="2" />
 
-  <!-- Subtle Orbit Arc -->
-  <path d="M22 72C42 54 78 66 104 52" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round" />
+  <!-- Subtle Back Orbit Echo -->
+  <path
+    d="M 32 78 C 52 58, 108 56, 132 76"
+    stroke="#38BDF8"
+    stroke-opacity="0.24"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
 
-  <!-- Left V Stroke -->
-  <path d="M22 32L56 96C59 101 66 101 69 95L96 34C101 23 89 15 79 23L42 64" stroke="url(#sv-cyan-violet)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-  <!-- Intertwined Infinity Ribbon -->
-  <path d="M36 48C16 64 16 86 35 84C54 82 68 46 85 26C95 16 106 24 98 40L72 90" stroke="url(#sv-violet-gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
-  <path d="M63 94L93 42" stroke="url(#sv-right)" stroke-width="6.5" stroke-linecap="round" opacity="0.88" />
+  <!-- Left Sculpted 3D Ribbon Wing -->
+  <path
+    d="M 28 38 C 36 36, 48 38, 54 48 L 86 112 C 89 118, 86 127, 79 130 C 72 133, 64 129, 60 122 L 26 52 C 23 45, 24 39, 28 38 Z"
+    fill="url(#sv-left-wing)"
+  />
+  <!-- Left Wing Specular Bevel -->
+  <path
+    d="M 30 41 L 64 114 C 67 121, 72 125, 77 126"
+    stroke="url(#sv-left-edge)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
 
-  <!-- Glowing Neural Nodes -->
-  <circle cx="62" cy="54" r="3.6" fill="#67E8F9" />
-  <circle cx="79" cy="31" r="3" fill="#FDE68A" />
-  <circle cx="85" cy="59" r="3.4" fill="#FDE68A" />
-  <circle cx="104" cy="52" r="3" fill="#38F9FF" />
+  <!-- Vertex Shadow Fold for True 3D Overlap -->
+  <path
+    d="M 70 116 L 86 96 L 94 114 L 78 131 Z"
+    fill="#050A17"
+    fill-opacity="0.52"
+  />
+
+  <!-- Right Sculpted Ascending Growth Wing -->
+  <path
+    d="M 73 128 C 67 124, 66 116, 70 109 L 111 38 C 116 30, 127 28, 135 32 C 138 34, 138 39, 135 45 L 90 123 C 86 130, 78 132, 73 128 Z"
+    fill="url(#sv-right-wing)"
+  />
+  <!-- Right Wing Specular Bevel -->
+  <path
+    d="M 80 124 L 128 39 C 130 35, 132 33, 134 33"
+    stroke="url(#sv-right-edge)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+  />
+
+  <!-- Sweeping Front Neural Orbit Swoosh -->
+  <path
+    d="M 25 96 C 46 114, 102 108, 136 68"
+    stroke="url(#sv-orbit-arc)"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
+
+  <!-- Orbit Energy Nodes -->
+  <circle cx="33" cy="101" r="3.2" fill="#5CF6FF" />
+  <circle cx="136" cy="68" r="4.2" fill="#FEF08A" />
+  <circle cx="136" cy="68" r="1.8" fill="#FFFFFF" />
+
+  <!-- AI 4-Point Crown Diamond Spark -->
+  <path
+    d="M 80 31 L 83.8 42.2 L 95 46 L 83.8 49.8 L 80 61 L 76.2 49.8 L 65 46 L 76.2 42.2 Z"
+    fill="url(#sv-star-grad)"
+  />
+  <circle cx="80" cy="46" r="2.2" fill="#FFFFFF" />
 </svg>

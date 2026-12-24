@@ -4,8 +4,22 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200;
+    @apply bg-slate-50 text-slate-900 dark:bg-[#080f1f] dark:text-slate-100 antialiased transition-colors duration-200;
   }
+}
+
+/* Unified Smart Vin AI Deep Midnight-Navy Radial Surface */
+.sv-video-bg,
+.dark .sv-app-surface {
+  background-color: #080f1f;
+  background-image: radial-gradient(
+    circle at 50% 44%,
+    #162742 0%,
+    #0e1a2f 44%,
+    #080f1f 80%,
+    #060b17 100%
+  );
+  background-attachment: fixed;
 }
 
 /* Custom subtle scrollbars */
@@ -41,14 +55,13 @@
 }
 
 /* =========================================================
-   Smart Vin AI — 4-Stage Progressive Splash Reveal (60fps)
-   Total choreography: ~3.65s -> smooth fade-out
+   Smart Vin AI — Redesigned Sculpted V-Ribbon Animations
    ========================================================= */
 
 @keyframes sv-core-bloom {
   0% {
     opacity: 0;
-    transform: scale(0.76);
+    transform: scale(0.72);
   }
   100% {
     opacity: 1;
@@ -61,7 +74,7 @@
     stroke-dashoffset: 102;
     opacity: 0;
   }
-  6% {
+  5% {
     opacity: 1;
   }
   100% {
@@ -70,31 +83,49 @@
   }
 }
 
-@keyframes sv-energy-sweep {
+@keyframes sv-fade-only {
   0% {
-    stroke-dashoffset: 24;
     opacity: 0;
-  }
-  14% {
-    opacity: 0.95;
-  }
-  82% {
-    opacity: 0.9;
   }
   100% {
-    stroke-dashoffset: -108;
-    opacity: 0;
+    opacity: 1;
   }
 }
 
-@keyframes sv-node-ignite {
+@keyframes sv-crown-bloom {
   0% {
     opacity: 0;
-    transform: scale(0.15);
+    transform: scale(0.15) rotate(-55deg);
   }
-  58% {
+  62% {
     opacity: 1;
-    transform: scale(1.24);
+    transform: scale(1.22) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes sv-crown-twinkle {
+  0%, 100% {
+    opacity: 0.92;
+    transform: scale(0.95) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12) rotate(12deg);
+  }
+}
+
+@keyframes sv-node-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
   }
   100% {
     opacity: 1;
@@ -102,7 +133,7 @@
   }
 }
 
-@keyframes sv-speck-ignite {
+@keyframes sv-dust-in {
   0% {
     opacity: 0;
     transform: scale(0.2);
@@ -113,30 +144,57 @@
   }
 }
 
-@keyframes sv-emblem-settle {
+@keyframes sv-sheen-bar {
   0% {
-    transform: scale(0.985) translateY(0px);
+    transform: translateX(-80px);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.012) translateY(-4px);
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
   }
   100% {
-    transform: scale(1) translateY(0px);
+    transform: translateX(300px);
+    opacity: 0;
   }
 }
 
-@keyframes sv-wordmark-in {
+@keyframes sv-float-gentle {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.015);
+  }
+}
+
+@keyframes sv-wordmark-up {
   0% {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(14px);
+    filter: blur(6px);
   }
   100% {
     opacity: 1;
     transform: translateY(0px);
+    filter: blur(0px);
   }
 }
 
-@keyframes sv-tagline-in {
+@keyframes sv-divider-expand {
+  0% {
+    width: 0px;
+    opacity: 0;
+  }
+  100% {
+    width: 128px;
+    opacity: 1;
+  }
+}
+
+@keyframes sv-tagline-up {
   0% {
     opacity: 0;
     transform: translateY(8px);
@@ -144,15 +202,6 @@
   100% {
     opacity: 0.9;
     transform: translateY(0px);
-  }
-}
-
-@keyframes sv-ambient-bloom {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0.65;
   }
 }
 
@@ -192,125 +241,125 @@
   }
 }
 
-/* Stage 1 (0% - 25%): Soft central light + Left diagonal V stroke */
+/* Splash Beat 1: Core Glow */
 .sv-core-bloom {
   opacity: 0;
   will-change: transform, opacity;
-  animation: sv-core-bloom 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+  animation: sv-core-bloom 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
 }
 
-.sv-ambient-bloom {
+.sv-rx-aura {
   opacity: 0;
-  animation: sv-ambient-bloom 1.2s ease-out 0.3s forwards;
+  animation: sv-fade-only 0.95s ease-out 0.25s forwards;
 }
 
-.sv-path-stage-1 {
+/* Splash Beat 2: Architectural 3D V-Ribbon Construction */
+.sv-rx-left-wing {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.82s cubic-bezier(0.32, 0.04, 0.2, 1) 0.12s forwards;
+  animation: sv-draw-stroke 0.64s cubic-bezier(0.26, 0.06, 0.18, 1) 0.30s forwards;
 }
 
-.sv-path-left-fold {
+.sv-rx-left-edge {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.55s cubic-bezier(0.25, 0.1, 0.25, 1) 0.45s forwards;
+  animation: sv-draw-stroke 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
 }
 
-/* Stage 2 (25% - 55%): Right ascending curve + top arch + intertwined loop */
-.sv-path-stage-2a {
+.sv-rx-fold-fade {
+  opacity: 0;
+  animation: sv-fade-only 0.35s ease-out 0.85s forwards;
+}
+
+.sv-rx-right-wing {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.72s cubic-bezier(0.3, 0.05, 0.2, 1) 0.86s forwards;
+  animation: sv-draw-stroke 0.68s cubic-bezier(0.24, 0.08, 0.18, 1) 0.78s forwards;
 }
 
-.sv-path-stage-2b {
+.sv-rx-right-edge {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.68s cubic-bezier(0.26, 0.08, 0.2, 1) 1.32s forwards;
+  animation: sv-draw-stroke 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
 }
 
-.sv-path-back-loop {
+.sv-rx-sheen-bar {
+  opacity: 0;
+  animation: sv-sheen-bar 0.85s cubic-bezier(0.4, 0, 0.2, 1) 1.98s forwards;
+}
+
+/* Splash Beat 3: Neural Orbit, Nodes & Crown Diamond Spark */
+.sv-rx-back-orbit {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.58s cubic-bezier(0.24, 0.08, 0.22, 1) 1.56s forwards;
+  animation: sv-draw-stroke 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.28s forwards;
 }
 
-.sv-path-ridge {
+.sv-rx-front-orbit {
   stroke-dasharray: 102;
   stroke-dashoffset: 102;
   opacity: 0;
-  animation: sv-draw-stroke 0.62s cubic-bezier(0.22, 1, 0.36, 1) 1.62s forwards;
+  animation: sv-draw-stroke 0.64s cubic-bezier(0.22, 1, 0.36, 1) 1.38s forwards;
 }
 
-/* Stage 3 (55% - 75%): Delicate orbital threads, sequential nodes, energy shimmer */
-.sv-path-orbit-1 {
-  stroke-dasharray: 102;
-  stroke-dashoffset: 102;
-  opacity: 0;
-  animation: sv-draw-stroke 0.48s cubic-bezier(0.22, 1, 0.36, 1) 1.96s forwards;
-}
-
-.sv-path-orbit-2 {
-  stroke-dasharray: 102;
-  stroke-dashoffset: 102;
-  opacity: 0;
-  animation: sv-draw-stroke 0.58s cubic-bezier(0.22, 1, 0.36, 1) 2.04s forwards;
-}
-
-.sv-path-orbit-3 {
-  stroke-dasharray: 102;
-  stroke-dashoffset: 102;
-  opacity: 0;
-  animation: sv-draw-stroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) 2.18s forwards;
-}
-
-.sv-energy-shimmer {
-  stroke-dasharray: 22 110;
-  stroke-dashoffset: 24;
-  opacity: 0;
-  animation: sv-energy-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) 2.28s forwards;
-}
-
-.sv-node-ignite {
+.sv-rx-node {
   opacity: 0;
   will-change: transform, opacity;
-  animation: sv-node-ignite 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sv-node-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.sv-speck-ignite {
+.sv-rx-crown {
   opacity: 0;
-  animation: sv-speck-ignite 0.45s ease-out forwards;
+  will-change: transform, opacity;
+  animation:
+    sv-crown-bloom 0.52s cubic-bezier(0.22, 1, 0.36, 1) 1.72s forwards,
+    sv-crown-twinkle 2.4s ease-in-out 2.3s infinite;
 }
 
-.sv-emblem-settle {
+.sv-rx-dust {
+  opacity: 0;
+  animation: sv-dust-in 0.45s ease-out forwards;
+}
+
+.sv-rx-float {
   will-change: transform;
-  animation: sv-emblem-settle 2.4s ease-in-out 2.1s infinite;
+  animation: sv-float-gentle 2.8s ease-in-out 1.8s infinite;
 }
 
-/* Stage 4 (75% - 100%): Wordmark & wide-spaced subtitle */
-.sv-wordmark-in {
+/* Splash Beat 4: Typography */
+.sv-rx-wordmark {
   opacity: 0;
   will-change: transform, opacity;
-  animation: sv-wordmark-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2.70s forwards;
+  animation: sv-wordmark-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2.15s forwards;
 }
 
-.sv-tagline-in {
+.sv-rx-divider {
+  width: 0px;
+  opacity: 0;
+  animation: sv-divider-expand 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2.42s forwards;
+}
+
+.sv-rx-tagline {
   opacity: 0;
   will-change: transform, opacity;
-  animation: sv-tagline-in 0.50s cubic-bezier(0.22, 1, 0.36, 1) 2.98s forwards;
+  animation: sv-tagline-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.60s forwards;
 }
 
 .sv-skip-fade {
   opacity: 0;
-  animation: sv-tagline-in 0.4s ease-out 0.6s forwards;
+  animation: sv-tagline-up 0.4s ease-out 0.5s forwards;
 }
 
-/* Reusable subtle animations for BrandLogo badge (navbar/login card) */
+/* Live BrandLogo Badge Animations */
+.sv-crown-twinkle {
+  animation: sv-crown-twinkle 2.8s ease-in-out infinite;
+}
+
 .sv-logo-card-float {
   animation: sv-card-float 4s ease-in-out infinite;
 }
@@ -327,34 +376,35 @@
   animation: sv-sheen-sweep 3s ease-in-out 0.8s infinite;
 }
 
-.sv-emblem-mask {
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 56%, transparent 78%);
-  mask-image: radial-gradient(circle at 50% 50%, black 56%, transparent 78%);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .sv-path-stage-1,
-  .sv-path-left-fold,
-  .sv-path-stage-2a,
-  .sv-path-stage-2b,
-  .sv-path-back-loop,
-  .sv-path-ridge,
-  .sv-path-orbit-1,
-  .sv-path-orbit-2,
-  .sv-path-orbit-3,
-  .sv-node-ignite,
-  .sv-speck-ignite,
-  .sv-wordmark-in,
-  .sv-tagline-in,
   .sv-core-bloom,
-  .sv-ambient-bloom {
+  .sv-rx-aura,
+  .sv-rx-left-wing,
+  .sv-rx-left-edge,
+  .sv-rx-fold-fade,
+  .sv-rx-right-wing,
+  .sv-rx-right-edge,
+  .sv-rx-back-orbit,
+  .sv-rx-front-orbit,
+  .sv-rx-node,
+  .sv-rx-crown,
+  .sv-rx-dust,
+  .sv-rx-wordmark,
+  .sv-rx-tagline {
     animation: none !important;
     stroke-dashoffset: 0 !important;
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
   }
-  .sv-emblem-settle,
-  .sv-energy-shimmer {
+  .sv-rx-divider {
+    animation: none !important;
+    width: 128px !important;
+    opacity: 1 !important;
+  }
+  .sv-rx-float,
+  .sv-rx-sheen-bar,
+  .sv-crown-twinkle {
     animation: none !important;
   }
 }

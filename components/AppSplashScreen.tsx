@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SmartVinSplashEmblem } from './SmartVinSplashEmblem';
 
 interface AppSplashScreenProps {
@@ -10,68 +10,75 @@ interface AppSplashScreenProps {
 
 export function AppSplashScreen({
   onComplete,
-  durationMs = 3650,
+  durationMs = 3550,
 }: AppSplashScreenProps) {
+  const completedRef = useRef(false);
   const [exiting, setExiting] = useState(false);
 
-  useEffect(() => {
-    const fadeTimer = setTimeout(() => {
-      setExiting(true);
-    }, durationMs);
-
-    const doneTimer = setTimeout(() => {
-      onComplete();
-    }, durationMs + 480);
-
-    return () => {
-      clearTimeout(fadeTimer);
-      clearTimeout(doneTimer);
-    };
-  }, [durationMs, onComplete]);
-
-  const handleSkip = () => {
-    if (exiting) return;
+  const finishSplash = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     setExiting(true);
-    setTimeout(onComplete, 280);
-  };
+    setTimeout(() => {
+      onComplete();
+    }, 480);
+  }, [onComplete]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      finishSplash();
+    }, durationMs);
+    return () => clearTimeout(timer);
+  }, [durationMs, finishSplash]);
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#131F3D_0%,#0B1224_48%,#060A15_100%)] text-white transition-opacity duration-500 ease-out ${
-        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      className={`sv-video-bg fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden text-white transition-all duration-500 ease-out ${
+        exiting ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
-      {/* Stage 1 (0% - 25%): Soft Central Radial Glow Blending Seamlessly Into Navy Canvas */}
+      {/* Beat 1: Clean Radial Core Light Blooming Behind Monogram */}
       <div
         aria-hidden="true"
-        className="sv-core-bloom pointer-events-none absolute top-[41%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,520px)] h-[min(92vw,520px)] rounded-full"
+        className="sv-core-bloom pointer-events-none absolute top-[42%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,540px)] h-[min(92vw,540px)] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.09) 38%, rgba(6, 10, 21, 0) 72%)',
+            'radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(139, 92, 246, 0.09) 38%, rgba(8, 15, 31, 0) 72%)',
         }}
       />
 
-      {/* Minimal Unobtrusive Skip Button */}
+      {/* Minimal Skip Button */}
       <button
         type="button"
-        onClick={handleSkip}
-        className="sv-skip-fade absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.15] text-[11px] font-medium tracking-wide text-slate-300 hover:text-white transition-colors"
+        onClick={finishSplash}
+        className="sv-skip-fade absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-white/[0.07] hover:bg-white/[0.16] text-[11px] font-medium tracking-wide text-slate-300 hover:text-white transition-colors"
       >
         Lewati
       </button>
 
-      {/* Full-Bleed Borderless Centerpiece: Progressive SVG Emblem + Brand Wordmark */}
+      {/* Borderless Full-Bleed Redesigned Emblem + Luxury Fintech Typography */}
       <div className="relative z-10 flex flex-col items-center justify-center px-6 w-full max-w-sm">
-        <div className="sv-emblem-settle w-[min(74vw,272px)] sm:w-[290px]">
+        <div className="sv-rx-float w-[min(60vw,216px)] sm:w-[232px]">
           <SmartVinSplashEmblem />
         </div>
 
-        {/* Stage 4 (75% - 100%): Crisp Modern Wordmark + Wide-Tracked Subtitle */}
-        <div className="mt-3 flex flex-col items-center text-center">
-          <h1 className="sv-wordmark-in text-[26px] sm:text-[32px] font-extrabold tracking-[0.14em] text-white uppercase leading-none">
-            SMART VIN AI
-          </h1>
-          <p className="sv-tagline-in mt-2.5 text-[11px] sm:text-xs font-light tracking-[0.34em] text-slate-300/85 uppercase">
+        {/* Beat 4 (2.15s - 3.55s): Crisp Wordmark + Expanding Hairline + Wide Subtitle */}
+        <div className="mt-4 flex flex-col items-center text-center">
+          <div className="sv-rx-wordmark flex items-center gap-2.5">
+            <h1 className="text-[28px] sm:text-[34px] font-extrabold tracking-[0.16em] text-white uppercase leading-none">
+              SMART VIN
+            </h1>
+            <span className="text-[28px] sm:text-[34px] font-extrabold tracking-[0.14em] uppercase leading-none bg-gradient-to-r from-cyan-300 via-violet-300 to-amber-300 bg-clip-text text-transparent">
+              AI
+            </span>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="sv-rx-divider mt-3 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent"
+          />
+
+          <p className="sv-rx-tagline mt-2.5 text-[11px] sm:text-xs font-light tracking-[0.36em] text-slate-300/85 uppercase">
             SMART FINANCE AI
           </p>
         </div>
