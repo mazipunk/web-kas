@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { AuthProvider } from '@/components/AuthProvider';
 import { FinanceProvider } from '@/components/FinanceProvider';
 import { AppShell } from '@/components/AppShell';
 
@@ -15,9 +16,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'SmartFin AI — Pengembangan Sistem Pencatatan Keuangan Berbasis AI',
+  title: 'Smart Vin AI — Website & Aplikasi Pencatatan Keuangan Berbasis AI',
   description:
-    'Aplikasi pencatatan keuangan pribadi dan analisis cerdas berbasis AI dengan input bahasa alami, scan struk OCR, anggaran, target tabungan, dan asisten AI.',
+    'Website dan aplikasi pencatatan keuangan pribadi cerdas berbasis AI dengan input bahasa alami, scan struk Gemini Vision, anggaran, target tabungan, dan asisten AI.',
+  icons: {
+    icon: '/logo-smartfin.svg',
+    apple: '/logo-smartfin.svg',
+  },
 };
 
 export default function RootLayout({
@@ -32,9 +37,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full font-sans antialiased">
-        <FinanceProvider>
-          <AppShell>{children}</AppShell>
-        </FinanceProvider>
+        <AuthProvider>
+          <FinanceProvider>
+            <AppShell>{children}</AppShell>
+          </FinanceProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -3,12 +3,23 @@ import {
   Budget,
   ParsedTransactionDraft,
   PaymentMethod,
+  ReceiptExtractedData,
   SavingsGoal,
   Transaction,
   TransactionType,
 } from '@/types/finance';
 import { calculateHealthScore, calculateKPIs, getCategoryBreakdown } from '@/lib/financeAnalytics';
 import { formatRupiah, getCurrentMonthKey, getTodayISO } from '@/lib/format';
+import { buildReceiptDrafts, validateReceiptData } from '@/lib/receiptUtils';
+
+export class ReceiptScanError extends Error {
+  code?: string;
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'ReceiptScanError';
+    this.code = code;
+  }
+}
 
 export interface FinancialContextPayload {
   profileName: string;
@@ -219,69 +230,72 @@ export function mockParseNaturalLanguage(input: string): ParsedTransactionDraft[
   return results;
 }
 
-export function mockParseReceipt(fileName: string): AIReceiptResult {
-  const lower = fileName.toLowerCase();
+/**
+ * DATA SIMULASI KHUSUS TOMBOL "COBA SIMULASI".
+ * Dilarang dipanggil sebagai fallback otomatis pada alur upload gambar / kamera asli.
+ */
+export function getSimulatedReceipt(preset: 'alfamart' | 'kopi' = 'alfamart'): AIReceiptResult {
   const today = getTodayISO();
 
-  if (lower.includes('kopi') || lower.includes('cafe') || lower.includes('starbucks') || lower.includes('kenangan')) {
-    return {
-      merchant: 'Kopi Kenangan - Grand Indonesia',
-      rawText:
-        'KOPI KENANGAN\nStruk #KK-88412\n1x Kopi Kenangan Mantan (L)  Rp24.000\n1x Roti Cokelat               Rp15.000\nTotal                        Rp39.000\nPembayaran: QRIS',
-      engine: 'mock',
-      items: [
-        {
-          type: 'expense',
-          amount: 39000,
-          category: 'Makanan & Minuman',
+  const receipt: ReceiptExtractedData =
+    preset === 'kopi'
+      ? {
+          merchant: 'Kopi Kenangan - Grand Indonesia',
+          customerName: null,
+          date: today,
+          time: '14:25',
+          receiptNumber: 'KK-88412',
           paymentMethod: 'QRIS',
-          date: today,
-          description: 'Kopi Kenangan & Roti Cokelat',
-          notes: 'Hasil scan struk OCR',
+          category: 'Makanan & Minuman',
+          lineItems: [
+            { name: 'Kopi Kenangan Mantan (L)', qty: 1, unitPrice: 24000, subtotal: 24000 },
+            { name: 'Roti Cokelat', qty: 1, unitPrice: 15000, subtotal: 15000 },
+          ],
+          subtotal: 39000,
+          serviceCharge: 0,
+          tax: 0,
+          discount: 0,
+          otherFees: 0,
+          total: 39000,
+          paid: 39000,
+          change: 0,
+          rawText:
+            'KOPI KENANGAN\nStruk #KK-88412\n1x Kopi Kenangan Mantan (L)  Rp24.000\n1x Roti Cokelat               Rp15.000\nTotal                        Rp39.000\nPembayaran: QRIS',
           confidence: 0.94,
-        },
-      ],
-    };
-  }
-
-  if (lower.includes('apotek') || lower.includes('obat') || lower.includes('kimia') || lower.includes('k24')) {
-    return {
-      merchant: 'Apotek K-24',
-      rawText:
-        'APOTEK K-24\nNo: INV/2026/9921\n1x Vitamin C 1000mg           Rp65.000\n1x Obat Flu & Batuk           Rp48.000\nTotal                        Rp113.000\nMetode: Kartu Debit',
-      engine: 'mock',
-      items: [
-        {
-          type: 'expense',
-          amount: 113000,
-          category: 'Kesehatan',
-          paymentMethod: 'Kartu Debit',
+        }
+      : {
+          merchant: 'Alfamart Sudirman 042',
+          customerName: null,
           date: today,
-          description: 'Vitamin & Obat Apotek K-24',
-          notes: 'Hasil scan struk OCR',
-          confidence: 0.93,
-        },
-      ],
-    };
-  }
+          time: '19:10',
+          receiptNumber: 'ALF-042-8812',
+          paymentMethod: 'QRIS',
+          category: 'Makanan & Minuman',
+          lineItems: [
+            { name: 'Air Mineral 1.5L', qty: 2, unitPrice: 6500, subtotal: 13000 },
+            { name: 'Beras Premium 5kg', qty: 1, unitPrice: 72500, subtotal: 72500 },
+            { name: 'Minyak Goreng 2L', qty: 1, unitPrice: 36500, subtotal: 36500 },
+          ],
+          subtotal: 122000,
+          serviceCharge: 0,
+          tax: 0,
+          discount: 0,
+          otherFees: 0,
+          total: 122000,
+          paid: 122000,
+          change: 0,
+          rawText:
+            'PT SUMBER ALFARIA TRIJAYA Tbk\nALFAMART SUDIRMAN 042\nAir Mineral 1.5L x2         Rp13.000\nBeras Premium 5kg            Rp72.500\nMinyak Goreng 2L             Rp36.500\n----------------------------\nTOTAL                       Rp122.000\nQRIS BCA                    Rp122.000',
+          confidence: 0.95,
+        };
 
   return {
-    merchant: 'Alfamart Sudirman',
-    rawText:
-      'PT SUMBER ALFARIA TRIJAYA Tbk\nALFAMART SUDIRMAN 042\nAir Mineral 1.5L x2         Rp13.000\nBeras Premium 5kg            Rp72.500\nMinyak Goreng 2L             Rp36.500\n----------------------------\nTOTAL                       Rp122.000\nQRIS BCA                    Rp122.000',
+    merchant: receipt.merchant,
+    rawText: receipt.rawText,
+    items: buildReceiptDrafts(receipt, 'mock'),
+    receipt,
+    validation: validateReceiptData(receipt),
     engine: 'mock',
-    items: [
-      {
-        type: 'expense',
-        amount: 122000,
-        category: 'Makanan & Minuman',
-        paymentMethod: 'QRIS',
-        date: today,
-        description: 'Belanja Kebutuhan Harian Alfamart',
-        notes: 'Hasil scan struk OCR',
-        confidence: 0.95,
-      },
-    ],
   };
 }
 
@@ -386,32 +400,84 @@ export async function parseNaturalLanguageWithAI(
   };
 }
 
+function resolveImageMimeType(file: File, base64DataUrl: string): string {
+  if (file.type && file.type.startsWith('image/')) {
+    return file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+  }
+  const match = base64DataUrl.match(/^data:(image\/[^;]+);base64,/i);
+  if (match && match[1]) {
+    const detected = match[1].toLowerCase();
+    return detected === 'image/jpg' ? 'image/jpeg' : detected;
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase();
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  return 'image/jpeg';
+}
+
 export async function parseReceiptWithAI(
   file: File,
   base64DataUrl: string,
   apiKey?: string
 ): Promise<AIReceiptResult> {
+  if (!base64DataUrl || !base64DataUrl.includes(',')) {
+    throw new ReceiptScanError(
+      'Gagal membaca data gambar yang dipilih. Silakan pilih ulang file struk Anda.',
+      'INVALID_IMAGE'
+    );
+  }
+
+  const mimeType = resolveImageMimeType(file, base64DataUrl);
+
+  let res: Response;
   try {
-    const res = await fetch('/api/ai', {
+    res = await fetch('/api/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         action: 'parse-receipt',
         fileName: file.name,
-        mimeType: file.type,
+        mimeType,
         imageBase64: base64DataUrl,
         apiKey,
       }),
     });
-    if (!res.ok) throw new Error('API error');
-    const data = await res.json();
-    if (data.items && data.items.length > 0) {
-      return data as AIReceiptResult;
-    }
-  } catch {
-    // Fallback to local mock engine
+  } catch (err) {
+    throw new ReceiptScanError(
+      `Tidak dapat menghubungi server /api/ai (${
+        err instanceof Error ? err.message : 'kesalahan jaringan'
+      }). Pastikan server aplikasi sedang berjalan.`,
+      'NETWORK_ERROR'
+    );
   }
-  return mockParseReceipt(file.name);
+
+  let data: Record<string, unknown> = {};
+  try {
+    data = await res.json();
+  } catch {
+    throw new ReceiptScanError(
+      `Server mengembalikan respons tidak valid (HTTP ${res.status}).`,
+      'INVALID_SERVER_RESPONSE'
+    );
+  }
+
+  if (!res.ok) {
+    const errMsg =
+      typeof data.error === 'string' && data.error.trim()
+        ? data.error
+        : `Gagal memproses gambar struk (HTTP ${res.status}).`;
+    const errCode = typeof data.code === 'string' ? data.code : undefined;
+    throw new ReceiptScanError(errMsg, errCode);
+  }
+
+  if (!Array.isArray(data.items) || data.items.length === 0) {
+    throw new ReceiptScanError(
+      'Tidak ada transaksi yang berhasil diekstrak dari gambar struk ini. Pastikan foto struk jelas dan tidak terpotong.',
+      'EMPTY_EXTRACTION'
+    );
+  }
+
+  return data as unknown as AIReceiptResult;
 }
 
 export async function askAIAdvisor(

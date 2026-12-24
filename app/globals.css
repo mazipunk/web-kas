@@ -39,3 +39,288 @@
     border: none !important;
   }
 }
+
+/* Smart Vin AI Kinetic Logo & Splash Animations */
+@keyframes sf-logo-3d-enter {
+  0% {
+    opacity: 0;
+    transform: perspective(700px) scale(0.35) translateY(36px) rotateY(-55deg) rotateZ(-14deg);
+  }
+  55% {
+    opacity: 1;
+    transform: perspective(700px) scale(1.1) translateY(-8px) rotateY(14deg) rotateZ(4deg);
+  }
+  78% {
+    transform: perspective(700px) scale(0.96) translateY(2px) rotateY(-5deg) rotateZ(-1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(700px) scale(1) translateY(0) rotateY(0deg) rotateZ(0deg);
+  }
+}
+
+@keyframes sf-logo-kinetic-float {
+  0%, 100% {
+    transform: perspective(700px) translateY(0px) rotateY(-4deg) rotateX(2deg) rotateZ(-1deg);
+  }
+  50% {
+    transform: perspective(700px) translateY(-10px) rotateY(5deg) rotateX(-3deg) rotateZ(1.5deg);
+  }
+}
+
+@keyframes sf-ring-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes sf-orbit-cw {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sf-orbit-ccw {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sf-blob-drift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(28px, -22px) scale(1.12);
+  }
+  66% {
+    transform: translate(-22px, 18px) scale(0.92);
+  }
+}
+
+@keyframes sf-particle-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(22px) scale(0.4);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-48px) scale(1.1);
+  }
+}
+
+@keyframes sf-draw-stroke {
+  0% {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 90;
+  }
+  100% {
+    stroke-dasharray: 90;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sf-wallet-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sf-clasp-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sf-sparkle-spin-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.82) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22) rotate(90deg);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(0.82) rotate(180deg);
+  }
+}
+
+@keyframes sf-sparkle-orbit {
+  0%, 100% {
+    opacity: 0.5;
+    transform: translate(0px, 0px) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-3px, -4px) scale(1.35);
+  }
+}
+
+@keyframes sf-sheen-sweep {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  55% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sf-title-reveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.28em;
+    transform: translateY(18px) scale(0.94);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.025em;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes sf-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sf-progress-fill {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+.sf-splash-logo-enter {
+  animation:
+    sf-logo-3d-enter 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    sf-logo-kinetic-float 3.2s ease-in-out 0.95s infinite;
+  transform-style: preserve-3d;
+}
+
+.sf-logo-live-float {
+  animation: sf-logo-kinetic-float 3.8s ease-in-out infinite;
+}
+
+.sf-splash-ring {
+  animation: sf-ring-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s infinite;
+}
+
+.sf-splash-ring-delay {
+  animation: sf-ring-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.95s infinite;
+}
+
+.sf-orbit-cw {
+  animation: sf-orbit-cw 6.5s linear infinite;
+}
+
+.sf-orbit-ccw {
+  animation: sf-orbit-ccw 9.5s linear infinite;
+}
+
+.sf-blob-drift {
+  animation: sf-blob-drift 8s ease-in-out infinite;
+}
+
+.sf-blob-drift-slow {
+  animation: sf-blob-drift 11s ease-in-out 1.2s infinite reverse;
+}
+
+.sf-particle-rise {
+  animation: sf-particle-rise 2.4s ease-out infinite;
+}
+
+.sf-wallet-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sf-wallet-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+.sf-clasp-slide {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sf-clasp-slide 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.sf-logo-draw {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 90;
+  animation: sf-draw-stroke 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.sf-logo-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sf-sparkle-spin-pulse 2.2s ease-in-out 0.25s infinite;
+}
+
+.sf-logo-sparkle-delay {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sf-sparkle-orbit 1.9s ease-in-out 0.5s infinite;
+}
+
+.sf-splash-sheen {
+  animation: sf-sheen-sweep 2.4s ease-in-out 0.6s infinite;
+}
+
+.sf-splash-text {
+  opacity: 0;
+  animation: sf-title-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.48s forwards;
+}
+
+.sf-splash-subtext {
+  opacity: 0;
+  animation: sf-fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
+}
+
+.sf-splash-progress {
+  animation: sf-progress-fill 2.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

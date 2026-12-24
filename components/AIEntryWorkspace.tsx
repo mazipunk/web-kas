@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import Link from 'next/link';
 import {
   Sparkles,
   Camera,
@@ -12,15 +13,27 @@ import {
   Wand2,
   Receipt,
   AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Settings,
+  RefreshCw,
 } from 'lucide-react';
 import { useFinance, AIModalTab } from './FinanceProvider';
 import {
+  getSimulatedReceipt,
   parseNaturalLanguageWithAI,
   parseReceiptWithAI,
+  ReceiptScanError,
 } from '@/services/aiService';
-import { ParsedTransactionDraft, PaymentMethod, TransactionType } from '@/types/finance';
+import {
+  ParsedTransactionDraft,
+  PaymentMethod,
+  ReceiptExtractedData,
+  ReceiptValidation,
+  TransactionType,
+} from '@/types/finance';
 import { PAYMENT_METHODS } from '@/lib/seedData';
-import { formatRupiah, getTodayISO } from '@/lib/format';
+import { formatDateID, formatRupiah, getTodayISO } from '@/lib/format';
 
 interface AIEntryWorkspaceProps {
   initialTab?: AIModalTab;
@@ -55,25 +68,50 @@ export function AIEntryWorkspace({
 
   // Tab 2: Receipt OCR State
   const [ocrLoading, setOcrLoading] = useState(false);
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [ocrPreviewUrl, setOcrPreviewUrl] = useState<string | null>(null);
+  const [ocrFileMeta, setOcrFileMeta] = useState<{ name: string; mimeType: string } | null>(null);
   const [ocrRawText, setOcrRawText] = useState<string>('');
   const [ocrMerchant, setOcrMerchant] = useState<string>('');
+  const [ocrReceipt, setOcrReceipt] = useState<ReceiptExtractedData | null>(null);
+  const [ocrValidation, setOcrValidation] = useState<ReceiptValidation | null>(null);
   const [ocrDrafts, setOcrDrafts] = useState<ParsedTransactionDraft[]>([]);
   const [ocrEngine, setOcrEngine] = useState<'gemini' | 'mock' | null>(null);
+  const [ocrError, setOcrError] = useState<{ message: string; code?: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const ocrRequestIdRef = useRef(0);
 
   // Tab 3: Manual State
   const [manualType, setManualType] = useState<TransactionType>('expense');
   const [manualAmount, setManualAmount] = useState('');
-  const [manualCategory, setManualCategory] = useState(allExpenseCategories[0] || 'Makanan & Minuman');
+  const [manualCategory, setManualCategory] = useState(
+    allExpenseCategories[0] || 'Makanan & Minuman'
+  );
   const [manualPayment, setManualPayment] = useState<PaymentMethod>('QRIS');
   const [manualDate, setManualDate] = useState('');
   const [manualDesc, setManualDesc] = useState('');
   const [manualNotes, setManualNotes] = useState('');
 
   React.useEffect(() => {
-    setManualDate((prev) => prev || getTodayISO());
+    const frame = requestAnimationFrame(() => {
+      setManualDate((prev) => prev || getTodayISO());
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
+
+  const resetOcrState = () => {
+    setOcrLoading(false);
+    setOcrPreviewUrl(null);
+    setOcrFileMeta(null);
+    setOcrRawText('');
+    setOcrMerchant('');
+    setOcrReceipt(null);
+    setOcrValidation(null);
+    setOcrDrafts([]);
+    setOcrEngine(null);
+    setOcrError(null);
+  };
 
   // Handlers: Natural Language
   const handleAnalyzeNL = async () => {
@@ -87,7 +125,10 @@ export function AIEntryWorkspace({
       setNlDrafts(res.items);
       setNlEngine(res.engine);
       if (res.items.length === 0) {
-        showToast('AI tidak menemukan nominal transaksi. Coba sertakan angka seperti "25rb".', 'error');
+        showToast(
+          'AI tidak menemukan nominal transaksi. Coba sertakan angka seperti "25rb".',
+          'error'
+        );
       }
     } finally {
       setNlLoading(false);
@@ -131,43 +172,104 @@ export function AIEntryWorkspace({
     onSuccess?.();
   };
 
-  // Handlers: Receipt OCR
+  // Handlers: Receipt OCR (Real Gemini Vision — NO automatic mock fallback)
   const processReceiptFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      showToast('Harap unggah file gambar (JPG, PNG, WEBP)', 'error');
+    const looksLikeImage =
+      file.type.startsWith('image/') ||
+      /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+
+    if (!looksLikeImage) {
+      const msg = 'Harap unggah file gambar yang valid (JPG, PNG, atau WEBP).';
+      setOcrError({ message: msg, code: 'UNSUPPORTED_FILE' });
+      showToast(msg, 'error');
       return;
     }
+
+    const requestId = ++ocrRequestIdRef.current;
+
+    // Clear previous OCR data immediately so stale/simulation results never persist
     setOcrLoading(true);
+    setOcrError(null);
+    setOcrRawText('');
+    setOcrMerchant('');
+    setOcrReceipt(null);
+    setOcrValidation(null);
+    setOcrDrafts([]);
+    setOcrEngine(null);
+    setOcrPreviewUrl(null);
+    setOcrFileMeta({
+      name: file.name,
+      mimeType: file.type || 'image/jpeg',
+    });
+
     const reader = new FileReader();
+
+    reader.onerror = () => {
+      if (ocrRequestIdRef.current !== requestId) return;
+      const msg = 'Gagal membaca file gambar dari perangkat Anda. Coba pilih gambar lain.';
+      setOcrError({ message: msg, code: 'FILE_READ_ERROR' });
+      setOcrLoading(false);
+      showToast(msg, 'error');
+    };
+
     reader.onload = async () => {
-      const base64 = reader.result as string;
-      setOcrPreviewUrl(base64);
+      if (ocrRequestIdRef.current !== requestId) return;
+      const base64DataUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!base64DataUrl) {
+        const msg = 'Data gambar kosong. Silakan unggah ulang foto struk Anda.';
+        setOcrError({ message: msg, code: 'EMPTY_IMAGE' });
+        setOcrLoading(false);
+        return;
+      }
+
+      setOcrPreviewUrl(base64DataUrl);
+
       try {
-        const res = await parseReceiptWithAI(file, base64, settings.geminiApiKey);
+        const res = await parseReceiptWithAI(file, base64DataUrl, settings.geminiApiKey);
+        if (ocrRequestIdRef.current !== requestId) return;
+
         setOcrMerchant(res.merchant);
         setOcrRawText(res.rawText);
+        setOcrReceipt(res.receipt ?? null);
+        setOcrValidation(res.validation ?? null);
         setOcrDrafts(res.items);
         setOcrEngine(res.engine);
+      } catch (err) {
+        if (ocrRequestIdRef.current !== requestId) return;
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Terjadi kesalahan saat membaca gambar struk dengan Gemini Vision.';
+        const code = err instanceof ReceiptScanError ? err.code : undefined;
+        setOcrError({ message, code });
+        showToast('Gagal membaca struk dengan AI', 'error');
       } finally {
-        setOcrLoading(false);
+        if (ocrRequestIdRef.current === requestId) {
+          setOcrLoading(false);
+        }
       }
     };
+
+    // Read full original file directly without downscaling/compression so thermal digits stay sharp
     reader.readAsDataURL(file);
   };
 
-  const handleSimulateSampleReceipt = async () => {
-    setOcrLoading(true);
+  // Explicit Simulation Handler — ONLY runs when user clicks "Coba Simulasi"
+  const handleSimulateSampleReceipt = () => {
+    ocrRequestIdRef.current += 1;
+    setOcrLoading(false);
+    setOcrError(null);
     setOcrPreviewUrl(null);
-    const fakeFile = new File([''], 'struk-kopi-kenangan.jpg', { type: 'image/jpeg' });
-    try {
-      const res = await parseReceiptWithAI(fakeFile, '', settings.geminiApiKey);
-      setOcrMerchant(res.merchant);
-      setOcrRawText(res.rawText);
-      setOcrDrafts(res.items);
-      setOcrEngine(res.engine);
-    } finally {
-      setOcrLoading(false);
-    }
+    setOcrFileMeta(null);
+
+    const simulated = getSimulatedReceipt('alfamart');
+    setOcrMerchant(simulated.merchant);
+    setOcrRawText(simulated.rawText);
+    setOcrReceipt(simulated.receipt ?? null);
+    setOcrValidation(simulated.validation ?? null);
+    setOcrDrafts(simulated.items);
+    setOcrEngine('mock');
+    showToast('Menampilkan data contoh simulasi (bukan hasil scan gambar asli)', 'info');
   };
 
   // Handlers: Manual
@@ -211,18 +313,38 @@ export function AIEntryWorkspace({
 
     return (
       <div className="mt-5 space-y-3 border-t border-slate-200 dark:border-slate-800 pt-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-              Preview Hasil Ekstraksi AI ({drafts.length} Transaksi)
+              Form Konfirmasi Transaksi ({drafts.length})
             </span>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
-              {engine === 'gemini' ? 'Gemini AI' : 'Smart Mock AI'}
+            <span
+              className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                engine === 'gemini'
+                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'
+              }`}
+            >
+              {engine === 'gemini'
+                ? source === 'ai-ocr'
+                  ? 'Gemini Vision'
+                  : 'Gemini AI'
+                : source === 'ai-ocr'
+                ? 'Mode Simulasi'
+                : 'Smart Mock AI'}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={onReset}
+            className="text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 inline-flex items-center gap-1"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
 
-        <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
           {drafts.map((draft, idx) => {
             const cats = draft.type === 'income' ? allIncomeCategories : allExpenseCategories;
             return (
@@ -348,6 +470,21 @@ export function AIEntryWorkspace({
                     </div>
                   </div>
                 </div>
+
+                <div>
+                  <label className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Catatan (dapat diedit)
+                  </label>
+                  <input
+                    type="text"
+                    value={draft.notes ?? ''}
+                    onChange={(e) =>
+                      updateDraft(setter, idx, { notes: e.target.value })
+                    }
+                    placeholder="Detail item atau catatan tambahan..."
+                    className="mt-0.5 w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                  />
+                </div>
               </div>
             );
           })}
@@ -355,7 +492,7 @@ export function AIEntryWorkspace({
 
         <div className="flex items-center justify-between pt-2">
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Total:{' '}
+            Total yang akan disimpan:{' '}
             <span className="font-semibold text-slate-800 dark:text-slate-100">
               {formatRupiah(drafts.reduce((s, d) => s + d.amount, 0))}
             </span>
@@ -471,26 +608,53 @@ export function AIEntryWorkspace({
         </div>
       )}
 
-      {/* TAB 2: RECEIPT OCR */}
+      {/* TAB 2: RECEIPT OCR (GEMINI VISION) */}
       {activeTab === 'ocr' && (
         <div>
           <div
-            onDragOver={(e) => e.preventDefault()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDraggingOver(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              setIsDraggingOver(false);
+            }}
             onDrop={(e) => {
               e.preventDefault();
+              setIsDraggingOver(false);
               const file = e.dataTransfer.files?.[0];
               if (file) processReceiptFile(file);
             }}
-            onClick={() => fileInputRef.current?.click()}
-            className="cursor-pointer border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-6 text-center bg-slate-50/60 dark:bg-slate-900/40 transition-colors"
+            onClick={() => {
+              if (!ocrLoading) fileInputRef.current?.click();
+            }}
+            className={`cursor-pointer border-2 border-dashed rounded-2xl p-6 text-center transition-colors ${
+              isDraggingOver
+                ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30'
+                : 'border-slate-300 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 bg-slate-50/60 dark:bg-slate-900/40'
+            }`}
           >
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/*"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) processReceiptFile(file);
+              }}
+            />
+            <input
+              ref={cameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
                 if (file) processReceiptFile(file);
               }}
             />
@@ -498,69 +662,303 @@ export function AIEntryWorkspace({
               <div className="flex flex-col items-center gap-2 py-4">
                 <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                  AI sedang membaca teks & nominal struk...
+                  Gemini Vision sedang membaca gambar struk asli...
                 </p>
+                {ocrFileMeta && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Memproses {ocrFileMeta.name} ({ocrFileMeta.mimeType})
+                  </p>
+                )}
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-2">
+              <div className="flex flex-col items-center gap-2.5">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
                   <Upload className="w-6 h-6" />
                 </div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                  Seret & lepas gambar struk di sini, atau klik untuk memilih
+                  Seret & lepas foto struk di sini, atau klik untuk unggah
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Mendukung JPG, PNG, WEBP — otomatis mengekstrak merchant & total belanja
+                  Mendukung JPG, PNG, WEBP resolusi asli — dibaca langsung oleh Gemini Vision
                 </p>
+                <div
+                  className="pt-1 flex flex-wrap items-center justify-center gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Pilih File Gambar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    Foto via Kamera
+                  </button>
+                </div>
               </div>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-between">
+          {/* Explicit Simulation Trigger (Isolated from real upload/camera flow) */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
               <AlertCircle className="w-3.5 h-3.5" />
-              Belum punya foto struk?
+              Belum punya foto struk untuk dicoba?
             </span>
             <button
               type="button"
+              disabled={ocrLoading}
               onClick={handleSimulateSampleReceipt}
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 inline-flex items-center gap-1"
             >
               <Receipt className="w-3.5 h-3.5" />
-              Coba Simulasi Struk Kopi Kenangan
+              Coba Simulasi
             </button>
           </div>
 
-          {(ocrRawText || ocrPreviewUrl) && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-              {ocrPreviewUrl && (
-                <div className="rounded-lg overflow-hidden bg-white dark:bg-slate-900 max-h-40 flex items-center justify-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={ocrPreviewUrl}
-                    alt="Preview struk"
-                    className="max-h-40 object-contain"
-                  />
+          {/* Error Alert (No silent fallback to mock data!) */}
+          {ocrError && (
+            <div className="mt-4 p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/70 space-y-2.5">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <div className="space-y-1 min-w-0">
+                  <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
+                    {ocrError.code === 'MISSING_API_KEY'
+                      ? 'GEMINI_API_KEY Belum Diisi'
+                      : 'Gagal Membaca Gambar Struk'}
+                  </p>
+                  <p className="text-xs text-rose-800 dark:text-rose-300 leading-relaxed">
+                    {ocrError.message}
+                  </p>
                 </div>
-              )}
-              <div className={!ocrPreviewUrl ? 'sm:col-span-2' : ''}>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">
-                  Teks Terbaca ({ocrMerchant}):
-                </p>
-                <pre className="text-[11px] font-mono text-slate-600 dark:text-slate-300 whitespace-pre-wrap bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 max-h-32 overflow-y-auto">
-                  {ocrRawText}
-                </pre>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pl-7">
+                {ocrError.code === 'MISSING_API_KEY' && (
+                  <Link
+                    href="/app/pengaturan"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors"
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    Buka Pengaturan API Key
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors"
+                >
+                  Pilih Gambar Lain
+                </button>
               </div>
             </div>
           )}
 
-          {renderDraftPreview(ocrDrafts, setOcrDrafts, ocrEngine, 'ai-ocr', () => {
-            setOcrPreviewUrl(null);
-            setOcrRawText('');
-            setOcrMerchant('');
-            setOcrDrafts([]);
-            setOcrEngine(null);
-          })}
+          {/* Image Preview & Raw OCR Text */}
+          {(ocrPreviewUrl || ocrRawText) && (
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+              {ocrPreviewUrl && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      Preview Gambar Struk
+                    </p>
+                    {ocrFileMeta && (
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[140px]">
+                        {ocrFileMeta.name}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-lg overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-h-60 flex items-center justify-center p-1">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={ocrPreviewUrl}
+                      alt="Preview struk yang diunggah"
+                      className="max-h-56 w-auto object-contain rounded"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {ocrRawText && (
+                <div className={!ocrPreviewUrl ? 'sm:col-span-2' : ''}>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
+                      Teks Terbaca ({ocrMerchant || 'Struk'})
+                    </p>
+                    {ocrEngine === 'mock' && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 shrink-0">
+                        Data Simulasi
+                      </span>
+                    )}
+                  </div>
+                  <pre className="text-[11px] font-mono text-slate-700 dark:text-slate-200 whitespace-pre-wrap bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 max-h-56 overflow-y-auto leading-relaxed">
+                    {ocrRawText}
+                  </pre>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Structured Receipt Details & Arithmetic Validation */}
+          {ocrReceipt && (
+            <div className="mt-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/80 p-4 space-y-3.5">
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                    {ocrReceipt.merchant}
+                  </h4>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                    <span>
+                      Tanggal: <strong className="text-slate-700 dark:text-slate-200">{formatDateID(ocrReceipt.date)}</strong>
+                      {ocrReceipt.time ? ` • ${ocrReceipt.time}` : ''}
+                    </span>
+                    {ocrReceipt.customerName && (
+                      <span>
+                        Pelanggan:{' '}
+                        <strong className="text-slate-700 dark:text-slate-200">
+                          {ocrReceipt.customerName}
+                        </strong>
+                      </span>
+                    )}
+                    {ocrReceipt.receiptNumber && (
+                      <span>
+                        No:{' '}
+                        <strong className="text-slate-700 dark:text-slate-200">
+                          {ocrReceipt.receiptNumber}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                  {ocrReceipt.paymentMethod}
+                </span>
+              </div>
+
+              {/* Line Items Table */}
+              {ocrReceipt.lineItems.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                        <th className="text-left py-1.5 font-semibold">Item</th>
+                        <th className="text-center py-1.5 font-semibold w-14">Qty</th>
+                        <th className="text-right py-1.5 font-semibold w-28">Harga Satuan</th>
+                        <th className="text-right py-1.5 font-semibold w-28">Subtotal</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                      {ocrReceipt.lineItems.map((item, idx) => (
+                        <tr key={idx}>
+                          <td className="py-1.5 pr-2 text-slate-800 dark:text-slate-100 font-medium">
+                            {item.name}
+                          </td>
+                          <td className="py-1.5 text-center text-slate-600 dark:text-slate-300">
+                            {item.qty}
+                          </td>
+                          <td className="py-1.5 text-right text-slate-600 dark:text-slate-300">
+                            {item.unitPrice !== null ? formatRupiah(item.unitPrice) : '—'}
+                          </td>
+                          <td className="py-1.5 text-right font-semibold text-slate-800 dark:text-slate-100">
+                            {formatRupiah(item.subtotal)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Totals Breakdown */}
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-2.5 space-y-1 text-xs">
+                {ocrReceipt.subtotal !== null && (
+                  <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span>Subtotal</span>
+                    <span>{formatRupiah(ocrReceipt.subtotal)}</span>
+                  </div>
+                )}
+                {ocrReceipt.serviceCharge > 0 && (
+                  <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span>Biaya Layanan</span>
+                    <span>{formatRupiah(ocrReceipt.serviceCharge)}</span>
+                  </div>
+                )}
+                {ocrReceipt.tax > 0 && (
+                  <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span>Pajak / PPN</span>
+                    <span>{formatRupiah(ocrReceipt.tax)}</span>
+                  </div>
+                )}
+                {ocrReceipt.otherFees !== 0 && (
+                  <div className="flex justify-between text-slate-600 dark:text-slate-300">
+                    <span>Biaya Lain / Pembulatan</span>
+                    <span>
+                      {ocrReceipt.otherFees < 0
+                        ? `-${formatRupiah(Math.abs(ocrReceipt.otherFees))}`
+                        : formatRupiah(ocrReceipt.otherFees)}
+                    </span>
+                  </div>
+                )}
+                {ocrReceipt.discount > 0 && (
+                  <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                    <span>Diskon / Potongan</span>
+                    <span>-{formatRupiah(ocrReceipt.discount)}</span>
+                  </div>
+                )}
+
+                <div className="flex justify-between text-sm font-bold text-slate-900 dark:text-white pt-1.5 border-t border-slate-200 dark:border-slate-700">
+                  <span>Total Struk</span>
+                  <span>{formatRupiah(ocrReceipt.total)}</span>
+                </div>
+
+                {(ocrReceipt.paid !== null || ocrReceipt.change !== null) && (
+                  <div className="pt-1.5 space-y-1 text-slate-600 dark:text-slate-300">
+                    {ocrReceipt.paid !== null && (
+                      <div className="flex justify-between">
+                        <span>Bayar</span>
+                        <span>{formatRupiah(ocrReceipt.paid)}</span>
+                      </div>
+                    )}
+                    {ocrReceipt.change !== null && (
+                      <div className="flex justify-between">
+                        <span>Kembali</span>
+                        <span>{formatRupiah(ocrReceipt.change)}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Automatic Math Validation Banner */}
+              {ocrValidation?.isMismatch ? (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                    {ocrValidation.message}
+                  </p>
+                </div>
+              ) : (
+                ocrReceipt.lineItems.length > 0 && (
+                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Validasi hitungan otomatis cocok dengan total tercetak di struk.
+                    </span>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+
+          {renderDraftPreview(ocrDrafts, setOcrDrafts, ocrEngine, 'ai-ocr', resetOcrState)}
         </div>
       )}
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import {
   Budget,
   ChatMessage,
@@ -18,6 +18,8 @@ import {
   INCOME_CATEGORIES,
 } from '@/lib/seedData';
 import { getCurrentMonthKey } from '@/lib/format';
+import { DEMO_ACCOUNT_ID } from '@/lib/auth';
+import { getUserStorageKeys, useAuth } from './AuthProvider';
 
 export type AIModalTab = 'nl' | 'ocr' | 'manual';
 
@@ -68,13 +70,14 @@ interface FinanceContextValue {
   addCustomCategory: (cat: Omit<CustomCategory, 'id'>) => void;
   deleteCustomCategory: (id: string) => void;
   resetDemoData: () => void;
+  clearAccountData: () => void;
 
   // Chat
   addChatMessage: (msg: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
   clearChatMessages: () => void;
 }
 
-const STORAGE_KEYS = {
+const LEGACY_STORAGE_KEYS = {
   transactions: 'smartfin_transactions_v1',
   budgets: 'smartfin_budgets_v1',
   goals: 'smartfin_goals_v1',
@@ -82,86 +85,152 @@ const STORAGE_KEYS = {
   chat: 'smartfin_chat_v1',
 };
 
-const INITIAL_CHAT: ChatMessage[] = [
-  {
-    id: 'welcome-1',
-    role: 'assistant',
-    content:
-      'Halo! Saya **SmartFin AI Advisor**. Saya terhubung langsung dengan data transaksi, anggaran, dan target tabungan Anda secara *real-time*.\n\nCoba tanyakan:\n- *"Berapa total pengeluaran saya untuk makan bulan ini?"*\n- *"Apakah keuangan saya sehat?"*\n- *"Beri saran cara menghemat 20% bulan depan berdasarkan transaksi saya."*',
-    timestamp: new Date().toISOString(),
-    engine: 'mock',
-  },
-];
+function createInitialChat(name?: string): ChatMessage[] {
+  const greeting = name ? `Halo **${name}**!` : 'Halo!';
+  return [
+    {
+      id: 'welcome-1',
+      role: 'assistant',
+      content: `${greeting} Saya **Smart Vin AI Advisor**. Saya terhubung langsung dengan data transaksi, anggaran, dan target tabungan Anda secara *real-time*.\n\nCoba tanyakan:\n- *"Berapa total pengeluaran saya untuk makan bulan ini?"*\n- *"Apakah keuangan saya sehat?"*\n- *"Beri saran cara menghemat 20% bulan depan berdasarkan transaksi saya."*`,
+      timestamp: new Date().toISOString(),
+      engine: 'mock',
+    },
+  ];
+}
 
 const FinanceContext = createContext<FinanceContextValue | null>(null);
 
 export function FinanceProvider({ children }: { children: React.ReactNode }) {
-  const [isHydrated, setIsHydrated] = useState(false);
+  const { user, isAuthReady, updateAccountName } = useAuth();
+  const activeUserId = user?.id ?? null;
+
+  const [hydratedUserId, setHydratedUserId] = useState<string | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [goals, setGoals] = useState<SavingsGoal[]>([]);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(INITIAL_CHAT);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [quickAddTab, setQuickAddTab] = useState<AIModalTab>('nl');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  // Load from localStorage once on mount
-  useEffect(() => {
-    try {
-      const rawTx = localStorage.getItem(STORAGE_KEYS.transactions);
-      const rawBudgets = localStorage.getItem(STORAGE_KEYS.budgets);
-      const rawGoals = localStorage.getItem(STORAGE_KEYS.goals);
-      const rawSettings = localStorage.getItem(STORAGE_KEYS.settings);
-      const rawChat = localStorage.getItem(STORAGE_KEYS.chat);
+  const activeUserIdRef = useRef<string | null>(null);
+  const isHydrated = Boolean(isAuthReady && activeUserId && hydratedUserId === activeUserId);
 
-      setTransactions(rawTx ? JSON.parse(rawTx) : createSeedTransactions());
-      setBudgets(rawBudgets ? JSON.parse(rawBudgets) : createSeedBudgets());
-      setGoals(rawGoals ? JSON.parse(rawGoals) : createSeedGoals());
-      setSettings(rawSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings) } : DEFAULT_SETTINGS);
-      setChatMessages(rawChat ? JSON.parse(rawChat) : INITIAL_CHAT);
-    } catch {
-      setTransactions(createSeedTransactions());
-      setBudgets(createSeedBudgets());
-      setGoals(createSeedGoals());
-      setSettings(DEFAULT_SETTINGS);
-      setChatMessages(INITIAL_CHAT);
-    } finally {
-      setIsHydrated(true);
-    }
-  }, []);
-
-  // Persist changes
+  // Load isolated per-user data whenever active user changes
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem(STORAGE_KEYS.transactions, JSON.stringify(transactions));
-  }, [transactions, isHydrated]);
+    activeUserIdRef.current = activeUserId;
+
+    if (!isAuthReady) return;
+
+    const frame = requestAnimationFrame(() => {
+      if (!user) {
+        setTransactions([]);
+        setBudgets([]);
+        setGoals([]);
+        setSettings(DEFAULT_SETTINGS);
+        setChatMessages([]);
+        setHydratedUserId(null);
+        setIsQuickAddOpen(false);
+        return;
+      }
+
+      const keys = getUserStorageKeys(user.id);
+      const isDemo = user.id === DEMO_ACCOUNT_ID;
+
+      try {
+        const rawTx =
+          localStorage.getItem(keys.transactions) ??
+          (isDemo ? localStorage.getItem(LEGACY_STORAGE_KEYS.transactions) : null);
+        const rawBudgets =
+          localStorage.getItem(keys.budgets) ??
+          (isDemo ? localStorage.getItem(LEGACY_STORAGE_KEYS.budgets) : null);
+        const rawGoals =
+          localStorage.getItem(keys.goals) ??
+          (isDemo ? localStorage.getItem(LEGACY_STORAGE_KEYS.goals) : null);
+        const rawSettings =
+          localStorage.getItem(keys.settings) ??
+          (isDemo ? localStorage.getItem(LEGACY_STORAGE_KEYS.settings) : null);
+        const rawChat =
+          localStorage.getItem(keys.chat) ??
+          (isDemo ? localStorage.getItem(LEGACY_STORAGE_KEYS.chat) : null);
+
+        const loadedTx = rawTx
+          ? JSON.parse(rawTx)
+          : isDemo
+          ? createSeedTransactions()
+          : [];
+        const loadedBudgets = rawBudgets
+          ? JSON.parse(rawBudgets)
+          : isDemo
+          ? createSeedBudgets()
+          : [];
+        const loadedGoals = rawGoals
+          ? JSON.parse(rawGoals)
+          : isDemo
+          ? createSeedGoals()
+          : [];
+        const loadedSettings: UserSettings = rawSettings
+          ? { ...DEFAULT_SETTINGS, ...JSON.parse(rawSettings), profileName: user.name }
+          : { ...DEFAULT_SETTINGS, profileName: user.name };
+        const loadedChat = rawChat ? JSON.parse(rawChat) : createInitialChat(user.name);
+
+        setTransactions(loadedTx);
+        setBudgets(loadedBudgets);
+        setGoals(loadedGoals);
+        setSettings(loadedSettings);
+        setChatMessages(loadedChat);
+      } catch {
+        setTransactions(isDemo ? createSeedTransactions() : []);
+        setBudgets(isDemo ? createSeedBudgets() : []);
+        setGoals(isDemo ? createSeedGoals() : []);
+        setSettings({ ...DEFAULT_SETTINGS, profileName: user.name });
+        setChatMessages(createInitialChat(user.name));
+      } finally {
+        setHydratedUserId(user.id);
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isAuthReady, activeUserId, user]);
+
+  // Persist changes strictly under the currently hydrated user's namespace
+  useEffect(() => {
+    if (!isHydrated || !activeUserId) return;
+    localStorage.setItem(
+      getUserStorageKeys(activeUserId).transactions,
+      JSON.stringify(transactions)
+    );
+  }, [transactions, isHydrated, activeUserId]);
 
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem(STORAGE_KEYS.budgets, JSON.stringify(budgets));
-  }, [budgets, isHydrated]);
+    if (!isHydrated || !activeUserId) return;
+    localStorage.setItem(getUserStorageKeys(activeUserId).budgets, JSON.stringify(budgets));
+  }, [budgets, isHydrated, activeUserId]);
 
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(goals));
-  }, [goals, isHydrated]);
+    if (!isHydrated || !activeUserId) return;
+    localStorage.setItem(getUserStorageKeys(activeUserId).goals, JSON.stringify(goals));
+  }, [goals, isHydrated, activeUserId]);
 
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
     if (settings.theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, [settings, isHydrated]);
+    if (!isHydrated || !activeUserId) return;
+    localStorage.setItem(
+      getUserStorageKeys(activeUserId).settings,
+      JSON.stringify(settings)
+    );
+  }, [settings, isHydrated, activeUserId]);
 
   useEffect(() => {
-    if (!isHydrated) return;
-    localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(chatMessages));
-  }, [chatMessages, isHydrated]);
+    if (!isHydrated || !activeUserId) return;
+    localStorage.setItem(getUserStorageKeys(activeUserId).chat, JSON.stringify(chatMessages));
+  }, [chatMessages, isHydrated, activeUserId]);
 
   const showToast = useCallback((message: string, type: ToastItem['type'] = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -228,10 +297,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
           copy[idx] = { ...copy[idx], limit };
           return copy;
         }
-        return [
-          ...prev,
-          { id: `b-${Date.now()}`, category, limit, month },
-        ];
+        return [...prev, { id: `b-${Date.now()}`, category, limit, month }];
       });
       showToast(`Anggaran "${category}" berhasil disimpan`, 'success');
     },
@@ -258,7 +324,9 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     (id: string, amount: number) => {
       setGoals((prev) =>
         prev.map((g) =>
-          g.id === id ? { ...g, currentAmount: Math.min(g.targetAmount * 2, g.currentAmount + amount) } : g
+          g.id === id
+            ? { ...g, currentAmount: Math.min(g.targetAmount * 2, g.currentAmount + amount) }
+            : g
         )
       );
       showToast('Setoran tabungan berhasil ditambahkan', 'success');
@@ -276,10 +344,13 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
 
   const updateSettings = useCallback(
     (patch: Partial<UserSettings>) => {
+      if (patch.profileName && patch.profileName.trim()) {
+        updateAccountName(patch.profileName.trim());
+      }
       setSettings((prev) => ({ ...prev, ...patch }));
       showToast('Pengaturan disimpan', 'success');
     },
-    [showToast]
+    [showToast, updateAccountName]
   );
 
   const toggleTheme = useCallback(() => {
@@ -321,9 +392,17 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     setTransactions(seedTx);
     setBudgets(seedB);
     setGoals(seedG);
-    setChatMessages(INITIAL_CHAT);
-    showToast('Data demo berhasil di-reset ke kondisi awal', 'info');
-  }, [showToast]);
+    setChatMessages(createInitialChat(user?.name));
+    showToast('Data demo berhasil dimuat untuk akun ini', 'info');
+  }, [showToast, user?.name]);
+
+  const clearAccountData = useCallback(() => {
+    setTransactions([]);
+    setBudgets([]);
+    setGoals([]);
+    setChatMessages(createInitialChat(user?.name));
+    showToast('Seluruh catatan transaksi akun ini berhasil dikosongkan', 'info');
+  }, [showToast, user?.name]);
 
   const addChatMessage = useCallback((msg: Omit<ChatMessage, 'id' | 'timestamp'>) => {
     setChatMessages((prev) => [
@@ -337,8 +416,8 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const clearChatMessages = useCallback(() => {
-    setChatMessages(INITIAL_CHAT);
-  }, []);
+    setChatMessages(createInitialChat(user?.name));
+  }, [user?.name]);
 
   const allExpenseCategories = [
     ...EXPENSE_CATEGORIES,
@@ -381,6 +460,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
         addCustomCategory,
         deleteCustomCategory,
         resetDemoData,
+        clearAccountData,
         addChatMessage,
         clearChatMessages,
       }}
